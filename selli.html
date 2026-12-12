@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bennie Nkwantabisa — Selli</title>
+  <meta name="description" content="Selli, a campus marketplace for Stanford students. A product design case study by Bennie Nkwantabisa." />
+
+  <link rel="stylesheet" href="styles.css?v=228" />
+  <style>
+    /* =======================================================
+       Selli — design case study. Same sgx system as iFind,
+       Sage and Limbo; Selli's own colors live only in the
+       product visuals and the design system section.
+       ======================================================= */
+    @font-face { font-family:"Plus Jakarta Sans"; src:url("assets/selli/fonts/PlusJakartaSans-Regular.ttf") format("truetype"); font-weight:400; font-style:normal; font-display:swap; }
+    @font-face { font-family:"Plus Jakarta Sans"; src:url("assets/selli/fonts/PlusJakartaSans-ExtraBold.ttf") format("truetype"); font-weight:800; font-style:normal; font-display:swap; }
+
+    html { scroll-behavior:smooth; }
+    body.sgx {
+      --sg-bg:#fbfbfc; --sg-ink:#16181d; --sg-ink-2:#3a3f4a;
+      --sg-slate:#4c5260; --sg-mute:#6b7180; --sg-line:#e7e9ee;
+      --sg-surface:#f3f4f7; --sg-teal:#3f8f86; --sg-blue:#3f6fb5;
+      --sg-forest:#1d3b35; --sg-mint:#7fd6a8; --sg-mint-2:#5fb3a5;
+      --sg-ease:cubic-bezier(.2,.7,.2,1);
+      /* Selli tokens (from the Selli design system) */
+      --sl-cardinal:#8C1515; --sl-green:#175E54; --sl-charcoal:#292624; --sl-burgundy:#682D37;
+      --sl-ivory:#F8F2E7; --sl-glow:#F2C6A0; --sl-text:#171717; --sl-body:#3A3735;
+      --sl-surface:#F4F2EF; --sl-border:#E5E2DF; --sl-accent-surface:#F6E5E5;
+      --sl-pjs:"Plus Jakarta Sans", system-ui, sans-serif;
+      background:var(--sg-bg); color:var(--sg-ink);
+      font-family:var(--body); -webkit-font-smoothing:antialiased;
+    }
+    .sgx a { color:inherit; text-decoration:none; }
+    .sgx button { font:inherit; cursor:pointer; border:0; background:none; color:inherit; }
+    .sgx button:focus-visible, .sgx a:focus-visible { outline:2px solid var(--sg-blue); outline-offset:3px; border-radius:4px; }
+
+    .sgx-wrap { width:100%; box-sizing:border-box; padding:40px 48px 72px; display:flex; flex-direction:column; align-items:center; }
+    .sgx-inner { width:100%; max-width:1200px; display:flex; flex-direction:column; gap:clamp(84px,11vw,140px); }
+
+    /* --- shared bits (same as the other case studies) --- */
+    .sg-card { background:#fff; border-radius:32px; box-shadow:0 1px 2px rgba(20,24,33,.04),0 14px 44px rgba(20,24,33,.06); }
+    .sg-eyebrow { font-size:12px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--sg-teal); }
+    .sg-secnum { display:flex; gap:14px; align-items:baseline; font-size:12px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
+    .sg-secnum span:first-child { color:var(--sg-teal); }
+    .sg-secnum span:last-child { color:var(--sg-mute); }
+    .sg-h2 { margin:0; font-size:clamp(27px,4.4vw,38px); line-height:1.12; font-weight:300; letter-spacing:-.02em; text-wrap:balance; }
+    .sg-reveal { opacity:0; transform:translateY(16px); transition:opacity .7s var(--sg-ease), transform .7s var(--sg-ease); }
+    .sg-reveal.is-in { opacity:1; transform:none; }
+    .drift { background-size:170% 170% !important; animation:sg-drift 38s ease-in-out infinite; }
+    @keyframes sg-drift { 0%{background-position:0% 0%}25%{background-position:90% 25%}50%{background-position:100% 100%}75%{background-position:20% 85%}100%{background-position:0% 0%} }
+
+    /* --- hero --- */
+    .sg-hero { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; min-height:100vh; margin-top:-112px; }
+    .sg-hero__col { display:flex; flex-direction:column; justify-content:flex-start; gap:clamp(28px,3.5vw,40px); padding:0; }
+    .sg-hero__title { margin:0; font-size:clamp(46px,8vw,84px); line-height:1; font-weight:300; letter-spacing:-.03em; }
+    .sg-facts { margin:0; display:flex; flex-direction:column; gap:18px; padding-top:22px; border-top:1px solid var(--sg-line); }
+    .sg-facts > div { display:grid; grid-template-columns:96px 1fr; gap:16px; align-items:baseline; }
+    .sg-facts dt { font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--sg-teal); }
+    .sg-facts dd { margin:0; font-size:15px; line-height:1.45; color:var(--sg-ink); max-width:46ch; }
+    .sl-lede { margin:0; font-size:clamp(17px,1.6vw,19px); line-height:1.6; color:var(--sg-slate); max-width:44ch; text-wrap:pretty; }
+    .sl-heroviz { position:relative; margin:0; aspect-ratio:3/2; border-radius:32px; overflow:hidden; background:#8C1616;
+      box-shadow:0 1px 2px rgba(20,24,33,.04),0 18px 48px rgba(140,22,22,.18); }
+    .sl-heroviz img { display:block; width:100%; height:100%; object-fit:cover; }
+
+    /* --- CTA + copy email --- */
+    .sg-cta-row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .sg-cta { display:inline-flex; align-items:center; gap:9px; padding:12px 20px; border-radius:999px; border:1px solid transparent; color:var(--sg-ink); font-size:15px; font-weight:500; cursor:pointer;
+      background:
+        linear-gradient(135deg, rgba(236,247,242,.95), rgba(238,242,251,.92) 52%, rgba(249,240,246,.95)) padding-box,
+        linear-gradient(120deg, rgba(126,214,198,.9), rgba(150,170,220,.7) 55%, rgba(226,180,206,.9)) border-box;
+      box-shadow:0 1px 2px rgba(20,24,33,.05), 0 6px 16px rgba(20,24,33,.06); transition:transform .2s var(--sg-ease), box-shadow .2s var(--sg-ease); }
+    .sg-cta:hover { transform:translateY(-1px); box-shadow:0 2px 4px rgba(20,24,33,.06), 0 12px 26px rgba(20,24,33,.09); }
+    .sg-cta__ic, .sg-cta__ok { width:17px; height:17px; flex:0 0 auto; }
+    .sg-cta__ok { display:none; color:var(--sg-teal); }
+    .sg-cta.is-copied .sg-cta__ic { display:none; }
+    .sg-cta.is-copied .sg-cta__ok { display:block; }
+    .sg-copied { min-height:18px; font-size:13px; color:var(--sg-teal); opacity:0; transform:translateY(-2px); transition:opacity .3s var(--sg-ease), transform .3s var(--sg-ease); }
+    .sg-copied.show { opacity:1; transform:none; }
+    .if-future { margin:0; font-size:clamp(17px,1.6vw,19px); line-height:1.65; color:var(--sg-slate); font-weight:300; max-width:68ch; }
+    .if-future strong { font-weight:500; color:#2c6660; }
+    .if-reach { margin:0 0 16px; font-size:clamp(17px,1.6vw,19px); font-weight:500; color:var(--sg-ink); }
+    .if-cta { margin-top:28px; display:flex; flex-direction:column; gap:8px; }
+
+    /* --- lightbox --- */
+    .sg-lb { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:clamp(16px,4vw,48px); background:rgba(16,18,21,.84); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+    .sg-lb img { max-width:100%; max-height:88vh; border-radius:12px; box-shadow:0 24px 80px rgba(0,0,0,.4); }
+    .sg-lb__x { position:absolute; top:20px; right:24px; width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; }
+    .sg-lb__x:hover { background:rgba(255,255,255,.28); }
+
+    /* --- footer --- */
+    .sg-footband { width:100%; box-sizing:border-box; padding:30px 48px; position:relative;
+      border-style:solid; border-width:1.5px 0 0 0;
+      border-image:linear-gradient(90deg, rgba(150,222,210,.4), rgba(198,190,232,.32) 40%, rgba(240,200,220,.4) 70%, rgba(170,224,200,.4)) 1;
+      background:
+        radial-gradient(34% 150% at 12% 30%, rgba(223,241,236,.5) 0%, transparent 72%),
+        radial-gradient(30% 150% at 46% 90%, rgba(251,226,239,.4) 0%, transparent 72%),
+        radial-gradient(30% 150% at 72% 18%, rgba(233,237,253,.45) 0%, transparent 72%),
+        radial-gradient(34% 160% at 92% 65%, rgba(253,232,214,.42) 0%, transparent 74%),
+        #fdfdfe; }
+    .sg-footband__inner { max-width:1200px; margin:0 auto; }
+    .sg-foot { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--sg-mute); flex-wrap:wrap; gap:16px; }
+    .sg-foot a { color:var(--sg-mute); }
+    .sg-foot a:hover { color:var(--sg-ink); }
+
+    /* ===== Selli sections ===== */
+    .sl-section { display:flex; flex-direction:column; gap:36px; }
+    .sl-lab { display:block; margin-bottom:12px; font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--sg-teal); }
+    .sl-p { margin:0; font-size:clamp(16px,1.5vw,18px); line-height:1.65; color:var(--sg-ink-2); text-wrap:pretty; }
+    .sl-zoom { display:block; padding:0; border:0; background:none; cursor:zoom-in; }
+    .nw { white-space:nowrap; }
+    .sgx p, .sl-fb > div, .sl-heur span, .sl-princ span, .sgx figcaption, .sg-facts dd { text-wrap:pretty; }
+
+    /* 01 overview */
+    .sl-ov { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:clamp(36px,5vw,72px); align-items:center; }
+    .sl-ov__text { display:flex; flex-direction:column; gap:34px; }
+    .sl-hmw { margin:0; padding-top:34px; border-top:1px solid var(--sg-line); font-size:clamp(22px,2.4vw,27px); line-height:1.4; font-weight:300; letter-spacing:-.01em; color:var(--sg-ink); text-wrap:pretty; }
+    .sl-hmw .sl-lab { margin-bottom:14px; letter-spacing:.16em; line-height:1.4; }
+
+    .sl-sheet { margin:0; display:flex; flex-direction:column; gap:14px; }
+    .sl-sheet__frame { border:1px solid #dfe2e7; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 1px 2px rgba(20,24,33,.04),0 14px 40px rgba(20,24,33,.07); }
+    .sl-sheet__bar { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid #e6e8ec; background:#f8f9fa; font-size:14px; color:var(--sg-ink-2); }
+    .sl-sheet__bar i { width:15px; height:19px; border-radius:3px; background:#1e8e5a; flex:0 0 auto; position:relative; }
+    .sl-sheet__bar i::after { content:""; position:absolute; left:3px; right:3px; top:7px; height:8px; border:1.5px solid #fff; border-radius:1px; }
+    .sl-sheet__scroll { overflow-x:auto; }
+    .sl-sheet table { width:100%; border-collapse:collapse; font-family:Arial, Helvetica, sans-serif; font-size:13px; color:#202124; }
+    .sl-sheet th, .sl-sheet td { border:1px solid #e3e5e9; padding:8px 10px; text-align:left; white-space:nowrap; }
+    .sl-sheet thead th { background:#f1f3f4; font-weight:700; }
+    .sl-sheet tbody td:first-child, .sl-sheet thead th:first-child { width:28px; background:#f8f9fa; color:#5f6368; text-align:center; font-weight:400; }
+    .sl-redact { display:inline-block; width:68px; height:10px; border-radius:5px; background:#d9dce2; vertical-align:middle; }
+    .sl-sheet figcaption { font-size:14px; line-height:1.5; color:var(--sg-slate); }
+
+    /* 02 final product */
+    .sl-feats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(40px,5vw,64px) clamp(28px,4vw,56px); }
+    .sl-feat { display:grid; grid-template-columns:minmax(140px,210px) minmax(0,1fr); gap:clamp(20px,2.6vw,32px); align-items:center; }
+    .sl-feat__img { position:relative; display:block; width:100%; aspect-ratio:.645; border-radius:20px; overflow:hidden; background:#ece9e4; box-shadow:0 12px 32px rgba(20,24,33,.12); }
+    .sl-feat__img img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 84%; transition:transform .5s var(--sg-ease); }
+    .sl-feat__img:hover img { transform:scale(1.03); }
+    .sl-feat__k { font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--sg-teal); }
+    .sl-feat h3 { margin:10px 0 12px; font-size:clamp(20px,2vw,23px); font-weight:400; line-height:1.25; letter-spacing:-.01em; color:var(--sg-ink); text-wrap:balance; }
+    .sl-feat p { margin:0; font-size:15.5px; line-height:1.6; color:var(--sg-ink-2); text-wrap:pretty; }
+    .sl-feat .sg-cta { margin-top:20px; }
+    .sl-feat__img--demo img { object-position:50% 50%; }
+    .sl-play { position:absolute; left:50%; top:80%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:rgba(248,242,231,.95); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,.25); transition:transform .3s var(--sg-ease); }
+    .sl-play::before { content:""; margin-left:4px; border-style:solid; border-width:10px 0 10px 16px; border-color:transparent transparent transparent var(--sl-cardinal); }
+    .sl-feat__img:hover .sl-play { transform:scale(1.08); }
+
+    /* 03 process */
+    .sl-process { display:flex; flex-direction:column; gap:clamp(72px,9vw,112px); }
+    .sl-sub { display:flex; flex-direction:column; gap:32px; }
+    .sl-sub__head { display:flex; flex-direction:column; gap:12px; max-width:64ch; }
+    .sl-sub__n { font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--sg-teal); }
+    .sl-h3 { margin:0; font-size:clamp(22px,2.6vw,28px); font-weight:400; line-height:1.25; letter-spacing:-.01em; color:var(--sg-ink); text-wrap:balance; }
+    .sl-sub__head p { margin:2px 0 0; font-size:16.5px; line-height:1.6; color:var(--sg-ink-2); text-wrap:pretty; }
+
+    /* wireframes */
+    .sl-wf { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(12px,1.6vw,22px); }
+    .sl-wf figure { margin:0; display:flex; flex-direction:column; gap:12px; }
+    .sl-wf .sl-zoom { border-radius:18px; overflow:hidden; border:1px solid var(--sg-line); background:#fff; box-shadow:0 8px 24px rgba(20,24,33,.06); }
+    .sl-wf img { display:block; width:100%; height:auto; }
+    .sl-wf figcaption { font-size:14.5px; color:var(--sg-slate); text-align:center; }
+
+    /* feedback → change */
+    .sl-fb { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:clamp(28px,5vw,72px); }
+    .sl-fb > div { padding:20px 0; border-top:1px solid var(--sg-line); font-size:16px; line-height:1.55; }
+    .sl-fb > .hd { border-top:0; padding:0 0 12px; font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--sg-teal); }
+    .sl-fb .q { color:var(--sg-ink-2); }
+    .sl-fb .c { position:relative; padding-left:28px; color:var(--sg-ink); }
+    .sl-fb .c::before { content:"\2192"; position:absolute; left:0; top:20px; color:var(--sg-teal); }
+
+    /* audit */
+    .sl-audit { display:grid; grid-template-columns:auto minmax(0,1fr); gap:clamp(36px,5vw,72px); align-items:start; }
+    .sl-phone { width:250px; box-sizing:border-box; border-radius:40px; padding:7px; background:#16181d; box-shadow:0 22px 50px rgba(20,24,33,.16); }
+    .sl-phone img { display:block; width:100%; height:auto; border-radius:33px; }
+    .sl-audit__body { display:flex; flex-direction:column; gap:36px; }
+    .sl-heur > div { display:grid; grid-template-columns:minmax(150px,.75fr) minmax(0,1.25fr); gap:22px; padding:16px 0; border-top:1px solid var(--sg-line); }
+    .sl-heur > div:last-child { border-bottom:1px solid var(--sg-line); }
+    .sl-heur b { font-size:15.5px; font-weight:500; line-height:1.5; color:var(--sg-forest); }
+    .sl-heur span { font-size:15.5px; line-height:1.55; color:var(--sg-ink-2); }
+    .sl-pills { display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:0; list-style:none; }
+    .sl-pills li { padding:9px 15px; border-radius:999px; background:#eef5f3; color:var(--sg-forest); font-size:14.5px; line-height:1.3; }
+
+    /* design system */
+    .sl-princ { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:24px; }
+    .sl-princ li { padding-top:16px; border-top:2px solid var(--sg-mint-2); display:flex; flex-direction:column; gap:8px; }
+    .sl-princ .n { font-size:12px; font-weight:600; letter-spacing:.14em; color:var(--sg-teal); }
+    .sl-princ b { font-size:17px; font-weight:500; line-height:1.3; color:var(--sg-ink); }
+    .sl-princ span { font-size:15px; line-height:1.5; color:var(--sg-ink-2); }
+
+    .sl-modes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(20px,2.4vw,28px); }
+    .sl-mode { padding:clamp(24px,3vw,36px); display:flex; flex-direction:column; gap:28px; }
+    .sl-mode__head { display:flex; flex-direction:column; gap:8px; }
+    .sl-mode__head h4 { margin:0; font-family:var(--sl-pjs); font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--sl-text); }
+    .sl-mode__head h4 i { font-style:normal; color:var(--sl-cardinal); }
+    .sl-mode__head p { margin:0; font-size:15.5px; line-height:1.55; color:var(--sg-ink-2); }
+    .sl-mini { font-size:11.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--sg-teal); margin-bottom:12px; display:block; }
+
+    .sl-sw { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 14px; }
+    .sl-sw div { display:flex; flex-direction:column; gap:6px; font-size:13.5px; line-height:1.3; color:var(--sg-ink-2); }
+    .sl-sw i { display:block; height:40px; border-radius:10px; border:1px solid rgba(0,0,0,.06); }
+    .sl-sw b { font-weight:500; color:var(--sg-ink); }
+
+    .sl-type { display:flex; flex-direction:column; gap:12px; font-family:var(--sl-pjs); color:var(--sl-text); }
+    .sl-type > div { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding-bottom:12px; border-bottom:1px solid var(--sl-border); }
+    .sl-type > div:last-child { border-bottom:0; padding-bottom:0; }
+    .sl-type small { font-family:var(--body); font-size:13px; color:var(--sg-slate); white-space:nowrap; }
+    .sl-t-display { font-size:clamp(30px,3.2vw,38px); line-height:1.1; font-weight:800; letter-spacing:-.025em; }
+    .sl-t-price { font-size:17px; line-height:22px; font-weight:800; }
+    .sl-t-body { font-size:15px; line-height:22px; font-weight:400; color:var(--sl-body); }
+    .sl-t-eyebrow { font-size:11.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#666; }
+
+    .sl-comp { display:flex; flex-direction:column; gap:18px; font-family:var(--sl-pjs); }
+    .sl-chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .sl-chip { padding:8px 14px; border-radius:999px; background:var(--sl-surface); color:var(--sl-text); font-size:14px; font-weight:400; }
+    .sl-chip.is-on { background:var(--sl-accent-surface); color:var(--sl-cardinal); font-weight:800; box-shadow:inset 0 0 0 1.5px var(--sl-cardinal); }
+    .sl-seg { display:inline-flex; align-self:flex-start; padding:4px; border-radius:999px; background:var(--sl-surface); font-size:14px; color:#666; }
+    .sl-seg span { padding:8px 14px; border-radius:999px; }
+    .sl-seg .is-on { background:#fff; color:var(--sl-text); font-weight:800; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+    .sl-deal { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; font-size:12.5px; color:#666; }
+    .sl-deal div { display:flex; flex-direction:column; gap:7px; }
+    .sl-deal i { display:block; height:6px; border-radius:3px; background:#EBE7E2; }
+    .sl-deal .done i { background:var(--sl-green); }
+    .sl-deal .wait i { background:#E0A33A; }
+    .sl-deal .done span { color:var(--sl-text); }
+    .sl-deal .wait span { color:#7A4F00; font-weight:800; }
+
+    .sl-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px; }
+    .sl-tile figure, .sl-tile { margin:0; }
+    .sl-tile { display:flex; flex-direction:column; gap:10px; }
+    .sl-tile__g { position:relative; aspect-ratio:4/5; border-radius:20px; padding:18px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-end; gap:6px; overflow:hidden; font-family:var(--sl-pjs); color:#fff; }
+    .sl-tile__g::before { content:"+"; position:absolute; top:12px; right:18px; font-size:30px; font-weight:400; line-height:1; color:var(--sl-glow); }
+    .sl-tile__g::after { content:""; position:absolute; top:58px; right:46px; width:7px; height:7px; border-radius:50%; background:var(--sl-glow); opacity:.85; }
+    .sl-tile__g small { font-size:10.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--sl-glow); }
+    .sl-tile__g b { font-size:clamp(20px,2vw,25px); line-height:1.08; font-weight:800; letter-spacing:-.02em; }
+    .sl-tile figcaption, .sl-tile > span { font-size:14px; line-height:1.4; color:var(--sg-slate); }
+
+    @media (max-width:980px){
+      .sg-hero, .sl-ov, .sl-modes, .sl-audit { grid-template-columns:minmax(0,1fr); }
+      .sg-hero { min-height:auto; margin-top:0; }
+      .sl-feats { grid-template-columns:minmax(0,1fr); }
+      .sl-princ { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .sl-audit .sl-phone { justify-self:center; }
+    }
+    @media (max-width:760px){
+      .sl-wf { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:46%; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; }
+      .sl-wf figure { scroll-snap-align:start; }
+      .sl-fb { grid-template-columns:1fr; }
+      .sl-fb > .hd { display:none; }
+      .sl-fb .c { border-top:0 !important; padding-top:2px; }
+      .sl-fb .c::before { top:2px; }
+      .sl-heur > div { grid-template-columns:1fr; gap:4px; }
+    }
+    @media (max-width:640px){
+      .sgx-wrap { padding:84px 20px 64px; }
+      .sg-footband { padding-inline:20px; }
+      .sl-feat { grid-template-columns:112px minmax(0,1fr); gap:18px; align-items:start; }
+      .sl-feat__img { border-radius:14px; }
+      .sl-feat h3 { margin:8px 0 8px; font-size:19px; }
+      .sl-feat p { font-size:15px; }
+      .sl-play { width:42px; height:42px; margin:-21px 0 0 -21px; }
+      .sl-play::before { border-width:8px 0 8px 12px; margin-left:3px; }
+      .sl-princ { grid-template-columns:1fr; }
+      .sl-sw { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .sl-sheet__hide { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .drift { animation:none; }
+      .sg-reveal { opacity:1; transform:none; transition:none; }
+      .sl-feat__img img, .sl-play { transition:none; }
+      html { scroll-behavior:auto; }
+    }
+  </style>
+</head>
+<body class="sgx">
+
+  <header class="nav">
+    <a href="/" class="nav__mark">BN</a>
+    <p class="nav__title">Mixed-Methods UX Researcher</p>
+    <nav class="nav__links">
+      <a href="/#work">Work</a>
+      <a href="/play">Play</a>
+      <a href="/about">About</a>
+      <a href="https://drive.google.com/file/d/1wT6MX2h5sj7atPQyvmkMNImNe2AbSfHu/view?usp=sharing" target="_blank" rel="noopener">Resume</a>
+    </nav>
+  </header>
+
+  <nav class="cs-sidenav cs-sidenav--left" aria-label="Back to work">
+    <a href="/#work">&larr; Back to Work</a>
+  </nav>
+  <nav class="cs-sidenav cs-sidenav--right" aria-label="Next case study">
+    <a href="/ifind">Next Case Study: iFind &rarr;</a>
+  </nav>
+
+  <div class="sgx-wrap">
+    <div class="sgx-inner">
+
+      <!-- ===================== HERO ===================== -->
+      <header class="sg-hero sg-reveal">
+        <div class="sg-hero__col">
+          <div style="display:flex; flex-direction:column; gap:28px;">
+            <div class="sg-eyebrow">Selli · CS 147L, Stanford</div>
+            <h1 class="sg-hero__title">Selli</h1>
+            <p class="sl-lede">A campus marketplace for Stanford students: post what you’re leaving behind, find what you need, agree on a price, and meet at a public pickup spot on campus.</p>
+          </div>
+          <dl class="sg-facts">
+            <div><dt>Role</dt><dd>Product designer and developer</dd></div>
+            <div><dt>Timeline</dt><dd>5 weeks, Autumn 2026</dd></div>
+            <div><dt>Team</dt><dd>With Amesha Banjara, Gil Silva, and Henry Chang</dd></div>
+            <div><dt>Owned</dt><dd>Wireframes and navigation, usability and accessibility audit, offers flow, dark mode, design system, App Store screenshots</dd></div>
+            <div><dt>Built with</dt><dd>React Native, Expo, and Supabase for iOS and Android</dd></div>
+          </dl>
+        </div>
+
+        <figure class="sl-heroviz">
+          <img src="assets/selli/hero.jpg" alt="Selli screens fanned out on a Cardinal background: onboarding, browsing in dark mode, the buyer’s “It’s yours.” screen, the seller’s “Sold and done.” screen, item alerts, and the campus map, above the selli wordmark." />
+        </figure>
+      </header>
+
+      <!-- ===================== 01 OVERVIEW ===================== -->
+      <section class="sl-section sg-reveal" aria-labelledby="overview">
+        <div class="sg-secnum"><span>01</span><span>Overview</span></div>
+        <div class="sl-ov">
+          <div class="sl-ov__text">
+            <h2 class="sg-h2" id="overview">Moving out? Turn your stuff into cash before you go.</h2>
+            <div>
+              <span class="sl-lab">Context</span>
+              <p class="sl-p">Stanford students graduating, studying abroad, or moving off campus all need to sell what they can’t take with them, while the students moving in need a desk, a mini fridge, or a bike.</p>
+            </div>
+            <div>
+              <span class="sl-lab">Problem</span>
+              <p class="sl-p">Move-out sales run on spreadsheets and group chats. Every price, payment, and pickup time gets worked out by hand, one buyer at a time.</p>
+            </div>
+          </div>
+
+          <figure class="sl-sheet">
+            <div class="sl-sheet__frame">
+              <div class="sl-sheet__bar"><i aria-hidden="true"></i>selling stuff</div>
+              <div class="sl-sheet__scroll">
+                <table>
+                  <thead><tr><th></th><th>item</th><th>person</th><th>cost</th><th>paid?</th><th>date to pick up</th><th class="sl-sheet__hide">picked up?</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td>bed</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$120</td><td></td><td>6/14 7:00 PM</td><td class="sl-sheet__hide"></td></tr>
+                    <tr><td>2</td><td>circle mirror</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$10</td><td>exp cash</td><td>sun 5pm</td><td class="sl-sheet__hide">yes</td></tr>
+                    <tr><td>3</td><td>fridge</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$70</td><td>yes</td><td>monday 9:30am</td><td class="sl-sheet__hide">yes</td></tr>
+                    <tr><td>4</td><td>couch</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$80</td><td></td><td>sat 9:30am</td><td class="sl-sheet__hide"></td></tr>
+                    <tr><td>5</td><td>floor lamp</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$20</td><td>yes</td><td>monday night</td><td class="sl-sheet__hide">yes</td></tr>
+                    <tr><td>6</td><td>8 cube</td><td><span class="sl-redact" aria-label="name hidden"></span></td><td>$40</td><td></td><td>thu 2pm</td><td class="sl-sheet__hide"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <figcaption>My own move-out sale in June 2026, before Selli. Buyers’ names hidden.</figcaption>
+          </figure>
+        </div>
+
+        <p class="sl-hmw"><span class="sl-lab">How might we</span>help students leaving campus turn their belongings into a personal, <span class="nw">easy-to-shop</span> sale that they can share with their community?</p>
+      </section>
+
+      <!-- ===================== 02 FINAL PRODUCT ===================== -->
+      <section class="sl-section sg-reveal" aria-labelledby="product" style="gap:44px;">
+        <div class="sg-secnum"><span>02</span><span>Final product</span></div>
+        <h2 class="sg-h2" id="product">Move-out sales, made easy.</h2>
+
+        <div class="sl-feats">
+          <article class="sl-feat">
+            <button type="button" class="sl-zoom sl-feat__img" data-zoom="assets/selli/feature-1.jpg"><img src="assets/selli/feature-1.jpg" alt="Selli’s Discover screen: a photo grid of listings under illustrated category circles." loading="lazy" /></button>
+            <div>
+              <span class="sl-feat__k">Browse</span>
+              <h3>Good finds. Right on campus.</h3>
+              <p>A <span class="nw">photo-first</span> grid with illustrated categories. Search, filter, and sort by price, condition, and category.</p>
+            </div>
+          </article>
+
+          <article class="sl-feat">
+            <button type="button" class="sl-zoom sl-feat__img" data-zoom="assets/selli/feature-2.jpg"><img src="assets/selli/feature-2.jpg" alt="A listing page for a teal loveseat, with price, details, pickup spot, and buttons to contact the seller or make an offer." loading="lazy" /></button>
+            <div>
+              <span class="sl-feat__k">Listings</span>
+              <h3>See it, save it, meet up.</h3>
+              <p>Every listing shows its pickup spot with walking directions. Save items into collections, and reach the seller by email, text, or call with the message already written.</p>
+            </div>
+          </article>
+
+          <article class="sl-feat">
+            <button type="button" class="sl-zoom sl-feat__img" data-zoom="assets/selli/feature-3.jpg"><img src="assets/selli/feature-3.jpg" alt="The buyer’s “It’s yours.” screen on green after an offer is accepted, beside a next steps checklist." loading="lazy" /></button>
+            <div>
+              <span class="sl-feat__k">Offers</span>
+              <h3>Agree on a price. No awkward texts.</h3>
+              <p>Buyers make an offer, sellers accept, counter, or decline, and offers expire. Once a deal is made, both people move through the same four steps: accepted, paid, handed off, and done.</p>
+            </div>
+          </article>
+
+          <article class="sl-feat">
+            <button type="button" class="sl-zoom sl-feat__img" data-zoom="assets/selli/feature-4.jpg"><img src="assets/selli/feature-4.jpg" alt="A dark campus map with numbered pins and a card for Roble Hall showing two items and walking directions." loading="lazy" /></button>
+            <div>
+              <span class="sl-feat__k">Campus map</span>
+              <h3>Every pickup spot on one map.</h3>
+              <p>Sellers pick a public pickup spot like Green Library or Tresidder. Each pin counts the items waiting there.</p>
+            </div>
+          </article>
+
+          <article class="sl-feat">
+            <button type="button" class="sl-zoom sl-feat__img" data-zoom="assets/selli/feature-5.jpg"><img src="assets/selli/feature-5.jpg" alt="The item alerts screen with a notification for a new lamp listed nearby." loading="lazy" /></button>
+            <div>
+              <span class="sl-feat__k">Item alerts</span>
+              <h3>First dibs on what you need.</h3>
+              <p>Set an alert for something like “desk lamp” and get notified the moment one is posted. A search with no results offers to set one.</p>
+            </div>
+          </article>
+
+          <article class="sl-feat">
+            <a class="sl-feat__img sl-feat__img--demo" href="https://youtu.be/JGy0hN1iVoY" target="_blank" rel="noopener" aria-label="Watch the Selli demo on YouTube"><img src="assets/selli/demo.jpg" alt="" loading="lazy" /><span class="sl-play" aria-hidden="true"></span></a>
+            <div>
+              <span class="sl-feat__k">Demo</span>
+              <h3>See Selli in action.</h3>
+              <p>An 8-minute walkthrough, from signing up to finishing a deal.</p>
+              <a class="sg-cta" href="https://youtu.be/JGy0hN1iVoY" target="_blank" rel="noopener">Watch on YouTube &nearr;</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================== 03 PROCESS ===================== -->
+      <section class="sl-section sg-reveal" aria-labelledby="process" style="gap:44px;">
+        <div class="sg-secnum"><span>03</span><span>Process</span></div>
+        <h2 class="sg-h2" id="process">From a shop-first prototype to an item-first marketplace.</h2>
+
+        <div class="sl-process">
+
+          <!-- Lo-fi -->
+          <div class="sl-sub">
+            <div class="sl-sub__head">
+              <span class="sl-sub__n">Lo-fi wireframes</span>
+              <h3 class="sl-h3">We started shop-first.</h3>
+              <p>My first wireframes gave every seller a themed shop, spread across five tabs: Browse, Favorites, My Shops, Map, and Profile.</p>
+            </div>
+            <div class="sl-wf">
+              <figure><button type="button" class="sl-zoom" data-zoom="assets/selli/wf-main.jpg"><img src="assets/selli/wf-main.jpg" alt="Lo-fi Browse wireframe with shops near campus and recent listings." loading="lazy" /></button><figcaption>Browse</figcaption></figure>
+              <figure><button type="button" class="sl-zoom" data-zoom="assets/selli/wf-itemdetail.jpg"><img src="assets/selli/wf-itemdetail.jpg" alt="Lo-fi item detail wireframe with photos, price, shop, and a Contact seller button." loading="lazy" /></button><figcaption>Item</figcaption></figure>
+              <figure><button type="button" class="sl-zoom" data-zoom="assets/selli/wf-shop.jpg"><img src="assets/selli/wf-shop.jpg" alt="Lo-fi shop wireframe with a themed cover, pickup spot, payment handles, and items." loading="lazy" /></button><figcaption>Shop</figcaption></figure>
+              <figure><button type="button" class="sl-zoom" data-zoom="assets/selli/wf-myshops.jpg"><img src="assets/selli/wf-myshops.jpg" alt="Lo-fi My Shops wireframe with a shop card and listings with status dropdowns." loading="lazy" /></button><figcaption>My Shops</figcaption></figure>
+              <figure><button type="button" class="sl-zoom" data-zoom="assets/selli/wf-map.jpg"><img src="assets/selli/wf-map.jpg" alt="Lo-fi map wireframe with shop pins centered on Stanford and a shop preview card." loading="lazy" /></button><figcaption>Map</figcaption></figure>
+            </div>
+          </div>
+
+          <!-- Testing -->
+          <div class="sl-sub">
+            <div class="sl-sub__head">
+              <span class="sl-sub__n">Sprint 1 testing</span>
+              <h3 class="sl-h3">What we heard, and what changed.</h3>
+              <p>We tested the first working build with classmates and the teaching team.</p>
+            </div>
+            <div class="sl-fb">
+              <div class="hd">What we heard</div><div class="hd">What changed</div>
+              <div class="q">“Being able to create multiple shops makes it something closer to Etsy rather than a marketplace for people graduating.”</div>
+              <div class="c">Items became the heart of the app. Shops turned optional, and My Shops folded into a single Me&nbsp;tab.</div>
+              <div class="q">“Do we want to show where people live?”</div>
+              <div class="c">Every pickup happens at a public spot on campus, never a seller’s room.</div>
+              <div class="q">“If you go to listings, you can’t go back.”</div>
+              <div class="c">Every screen got a clear way back, and five tabs became three: Browse, Map, and&nbsp;Me.</div>
+              <div class="q">“Difference between reserved and sold?”</div>
+              <div class="c">Status labels show only when an item is reserved or sold, so the exceptions stand&nbsp;out.</div>
+              <div class="q">“Can’t contact seller.”</div>
+              <div class="c">Offers were rebuilt around <span class="nw">in-app</span> negotiation, and every seller can be reached by email, text, or&nbsp;call.</div>
+            </div>
+          </div>
+
+          <!-- Audit -->
+          <div class="sl-sub">
+            <div class="sl-sub__head">
+              <span class="sl-sub__n">Usability and accessibility audit</span>
+              <h3 class="sl-h3">Every screen, checked against NNG’s heuristics and accessibility standards.</h3>
+            </div>
+            <div class="sl-audit">
+              <div class="sl-phone"><button type="button" class="sl-zoom" data-zoom="assets/selli/settings.jpg" style="width:100%;"><img src="assets/selli/settings.jpg" alt="Selli settings with theme (System, Light, Dark), Reduce motion, Spoken confirmations, Text size, and VoiceOver." loading="lazy" /></button></div>
+              <div class="sl-audit__body">
+                <div class="sl-heur">
+                  <div><b>Error prevention</b><span>Changing a listing’s status, accepting an offer, and checking off a deal step all ask for confirmation, since none can be undone.</span></div>
+                  <div><b>Visibility of system status</b><span>Offers show a countdown and a <span class="nw">four-step</span> progress bar, and both people see a <span class="nw">full-screen</span> confirmation when a deal is&nbsp;made.</span></div>
+                  <div><b>Recognition rather than recall</b><span>Categories are illustrated, collections show photo collages, and every row about a listing shows its photo.</span></div>
+                  <div><b>Help users recover</b><span>A search with no results offers to set an alert instead.</span></div>
+                  <div><b>Aesthetic and minimalist design</b><span>Status labels appear only when an item is reserved or&nbsp;sold.</span></div>
+                </div>
+                <div>
+                  <span class="sl-lab">Accessibility</span>
+                  <ul class="sl-pills">
+                    <li>VoiceOver and TalkBack on every screen</li>
+                    <li>Text follows the phone’s text size</li>
+                    <li>WCAG AA contrast</li>
+                    <li>Reduce Motion</li>
+                    <li>44pt touch targets</li>
+                    <li>A Done key on every keyboard</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Design system -->
+          <div class="sl-sub">
+            <div class="sl-sub__head">
+              <span class="sl-sub__n">Design system</span>
+              <h3 class="sl-h3">A polished consumer product that happens to live on campus.</h3>
+              <p>I documented the system so every new screen looks and behaves like the rest of the product. Five principles guide every decision.</p>
+            </div>
+
+            <ol class="sl-princ">
+              <li><span class="n">01</span><b>The items are the interface.</b><span>Photographs and prices carry the screen.</span></li>
+              <li><span class="n">02</span><b>Restraint over decoration.</b><span>Hierarchy comes from type size, weight, and spacing first.</span></li>
+              <li><span class="n">03</span><b>Cardinal is a signal, not a fill.</b><span>It covers roughly 5% of an ordinary screen.</span></li>
+              <li><span class="n">04</span><b>Youthful, not childish.</b><span>Confident type, warm neutrals, and simple hand-drawn illustrations.</span></li>
+              <li><span class="n">05</span><b>Connected to Stanford, not official.</b><span>Cardinal, Palo Alto green, and campus places, never the seal or block S.</span></li>
+            </ol>
+
+            <div class="sl-modes">
+              <div class="sg-card sl-mode">
+                <div class="sl-mode__head">
+                  <h4>Selli Core<i>.</i></h4>
+                  <p>The everyday product: white ground, warm neutrals, near-black actions, and small, exact uses of Cardinal.</p>
+                </div>
+                <div>
+                  <span class="sl-mini">Color</span>
+                  <div class="sl-sw">
+                    <div><i style="background:#171717"></i><b>Text</b>#171717</div>
+                    <div><i style="background:#8C1515"></i><b>Cardinal</b>#8C1515</div>
+                    <div><i style="background:#F6E5E5"></i><b>Accent surface</b>#F6E5E5</div>
+                    <div><i style="background:#F8F2E7"></i><b>Ivory</b>#F8F2E7</div>
+                    <div><i style="background:#F4F2EF"></i><b>Surface</b>#F4F2EF</div>
+                    <div><i style="background:#175E54"></i><b>Palo Alto green</b>#175E54</div>
+                  </div>
+                </div>
+                <div>
+                  <span class="sl-mini">Type · Plus Jakarta Sans</span>
+                  <div class="sl-type">
+                    <div><span class="sl-t-display">Good finds.</span><small>Display 38 · 800</small></div>
+                    <div><span class="sl-t-price">$120</span><small>Price 17 · 800</small></div>
+                    <div><span class="sl-t-body">Two-seater, fits a dorm common room.</span><small>Body 15 · 400</small></div>
+                    <div><span class="sl-t-eyebrow">Fresh finds</span><small>Eyebrow 11.5</small></div>
+                  </div>
+                </div>
+                <div>
+                  <span class="sl-mini">Components</span>
+                  <div class="sl-comp">
+                    <div class="sl-chips" aria-label="Chips"><span class="sl-chip is-on">All</span><span class="sl-chip">Appliances</span><span class="sl-chip">Books</span><span class="sl-chip">Clothing</span></div>
+                    <div class="sl-seg" aria-label="Segmented control"><span class="is-on">Listings</span><span>Collections</span><span>Purchases</span></div>
+                    <div class="sl-deal" role="img" aria-label="Deal progress: 2 of 4 steps done. Handed off is waiting on the seller.">
+                      <div class="done"><i></i><span>Accepted</span></div>
+                      <div class="done"><i></i><span>Paid</span></div>
+                      <div class="wait"><i></i><span>Waiting on seller</span></div>
+                      <div><i></i><span>Done</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sg-card sl-mode">
+                <div class="sl-mode__head">
+                  <h4>Selli Expressive<i>.</i></h4>
+                  <p>Full-bleed color for sign-in, onboarding, and the screen both people see when a deal is made.</p>
+                </div>
+                <div class="sl-tiles">
+                  <figure class="sl-tile"><div class="sl-tile__g" style="background:var(--sl-cardinal)"><small>Offer accepted</small><b>Sold.</b></div><figcaption>The seller, on Cardinal</figcaption></figure>
+                  <figure class="sl-tile"><div class="sl-tile__g" style="background:var(--sl-green)"><small>Offer accepted</small><b>It’s yours.</b></div><figcaption>The buyer, on green</figcaption></figure>
+                  <figure class="sl-tile"><div class="sl-tile__g" style="background:var(--sl-charcoal)"><small>Sale complete</small><b>Sold and done.</b></div><figcaption>A finished deal, on charcoal</figcaption></figure>
+                  <figure class="sl-tile"><div class="sl-tile__g" style="background:var(--sl-burgundy)"><small>Item alerts</small><b>First dibs on what you need.</b></div><figcaption>Onboarding, on burgundy</figcaption></figure>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================== 04 WHAT'S NEXT ===================== -->
+      <section class="sl-section sg-reveal" aria-labelledby="next" style="gap:22px;">
+        <div class="sg-secnum" id="next"><span>04</span><span>What’s next</span></div>
+        <p class="if-future">A few things stayed out of scope for the class: <strong class="nw">in-app chat</strong> (buyers email, text, or call sellers today), <strong>item alerts on Android</strong> while the app is closed, and <strong>iPad support</strong>.</p>
+        <div class="if-cta">
+          <p class="if-reach">Want to learn more? Feel free to reach out!</p>
+          <div class="sg-cta-row">
+            <button type="button" class="sg-cta" id="sg-copy" data-email="bnkwa03@stanford.edu">
+              <svg class="sg-cta__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <svg class="sg-cta__ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span class="sg-cta__label">Copy email</span>
+            </button>
+            <a class="sg-cta" href="https://www.linkedin.com/in/bennie-nkwantabisa" target="_blank" rel="noopener">
+              <svg class="sg-cta__ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+              <span class="sg-cta__label">LinkedIn</span>
+            </a>
+          </div>
+          <span class="sg-copied" id="sg-copied" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===================== FULL-WIDTH FOOTER ===================== -->
+  <footer class="sg-footband drift">
+    <div class="sg-footband__inner sg-foot">
+      <span>Designed + built by Bennie</span>
+      <div style="display:flex; gap:24px;"><a href="https://www.linkedin.com/in/bennie-nkwantabisa" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:bnkwa03@stanford.edu">Email</a></div>
+    </div>
+  </footer>
+
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor__eye">
+      <span class="cursor__iris"><span class="cursor__pupil"></span></span>
+      <span class="cursor__glint"></span>
+    </span>
+    <span class="cursor__label">Read more</span>
+  </div>
+
+  <script src="script.js?v=142"></script>
+  <script>
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+    /* ---- Copy email ---- */
+    var copyBtn = document.getElementById('sg-copy');
+    var copied = document.getElementById('sg-copied');
+    function fallbackCopy(text) {
+      try { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+    }
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var email = copyBtn.getAttribute('data-email');
+        var label = copyBtn.querySelector('.sg-cta__label');
+        var done = function () {
+          copyBtn.classList.add('is-copied');
+          if (label) label.textContent = 'Copied';
+          if (copied) { copied.textContent = email + ' copied to clipboard'; copied.classList.add('show'); }
+          clearTimeout(copyBtn._t);
+          copyBtn._t = setTimeout(function () {
+            copyBtn.classList.remove('is-copied');
+            if (label) label.textContent = 'Copy email';
+            if (copied) copied.classList.remove('show');
+          }, 2400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(done).catch(function () { fallbackCopy(email); done(); });
+        } else { fallbackCopy(email); done(); }
+      });
+    }
+
+    /* ---- Lightbox ---- */
+    var lb = null, lastFocus = null;
+    function openLb(src, alt) {
+      lastFocus = document.activeElement;
+      lb = document.createElement('div');
+      lb.className = 'sg-lb';
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.innerHTML = '<button type="button" class="sg-lb__x" aria-label="Close">✕</button><img alt="">';
+      lb.querySelector('img').src = src;
+      lb.querySelector('img').alt = alt || '';
+      document.body.appendChild(lb);
+      document.body.style.overflow = 'hidden';
+      lb.querySelector('.sg-lb__x').focus();
+      lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('sg-lb__x')) closeLb(); });
+    }
+    function closeLb() {
+      if (!lb) return;
+      lb.remove(); lb = null;
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb) closeLb(); });
+    document.querySelectorAll('[data-zoom]').forEach(function (b) {
+      b.addEventListener('click', function () { openLb(b.getAttribute('data-zoom'), b.querySelector('img') ? b.querySelector('img').alt : ''); });
+    });
+
+    /* ---- Scroll reveal ---- */
+    var reveals = Array.prototype.slice.call(document.querySelectorAll('.sg-reveal'));
+    if (reduce || !('IntersectionObserver' in window)) {
+      reveals.forEach(function (r) { r.classList.add('is-in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.06 });
+      reveals.forEach(function (r) { io.observe(r); });
+    }
+  })();
+  </script>
+</body>
+</html>
